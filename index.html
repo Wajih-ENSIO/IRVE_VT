@@ -56,6 +56,12 @@ button.s.ras{background:var(--dg);color:#fff;border-color:var(--dg)}
 .pig:first-of-type{border-top:0;padding-top:2px}
 .pig .lb{margin:0 0 10px;font-size:16px;font-weight:600;color:var(--ink)}
 .cl{width:100%;justify-content:space-between;background:var(--w);color:var(--ink);border:1px solid var(--ln);min-height:64px;font-size:19px;margin-bottom:10px;border-radius:12px}
+textarea{flex:1;min-width:0;width:100%;font:inherit;min-height:84px;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--w);resize:vertical}
+textarea:focus{outline:2px solid var(--ac);outline-offset:-1px;border-color:transparent}
+textarea:disabled{background:#eef0f3;color:var(--mut);font-style:italic}
+.row.ta{align-items:flex-start}
+.nt{margin:2px 0 4px;color:var(--mut);font-size:14px}
+.th.big img{height:190px}
 dialog{border:0;border-radius:14px;padding:22px;max-width:440px;box-shadow:0 10px 40px #0004;color:var(--ink)}
 dialog::backdrop{background:#0008}
 dialog p{margin:0 0 18px;font-size:18px}
@@ -93,6 +99,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
  .pig .row{flex-wrap:wrap}
  .pig .row button{flex:1 1 132px}
  .th img{height:80px}
+ .th.big img{height:140px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
@@ -133,7 +140,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <script>
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 // Valeur par défaut (4e élément d'un champ) : texte ou fonction ; appliquée une seule fois, tant que le champ n'a jamais été rempli.
-const T=(l,d)=>['t',l,null,d],Dt=(l,d)=>['d',l,null,d],R=(l,o)=>['r',l,o.split('|')],C=(l,o)=>['c',l,o.split('|')],Q=(l,o)=>['q',l,o.split('|')],Sel=(l,o,d)=>['s',l,o.split('|'),d],Sig=l=>['sig',l];
+const T=(l,d)=>['t',l,null,d],Dt=(l,d)=>['d',l,null,d],R=(l,o)=>['r',l,o.split('|')],C=(l,o)=>['c',l,o.split('|')],Q=(l,o)=>['q',l,o.split('|')],Sel=(l,o,d)=>['s',l,o.split('|'),d],Sig=l=>['sig',l],Ta=l=>['ta',l],Sk=l=>['sk',l];
 const S=[
 {t:'Information site',f:[T("Donneur d'ordre : entreprise / nom"),T('Client livré / ville'),T('Adresse du site'),Dt('Date de la visite technique'),R('Accès au site','Facile|Modéré|Difficile'),T('Contact visite technique'),T("Personnes présentes à l'audit (entreprise, nom, fonction, email, tél.)"),T('Opportunité')]},
 {t:'Information Installateur',id:'inst',f:[Sel('Nom Installateur','Benoit SMOLEN|Benjamin MOUTON|Romuald TURLUT|Serkan ERDOGAN'),T('Mail Installateur'),T('Num Installateur'),T('Version')]},
@@ -173,6 +180,18 @@ const PV=[
 {t:'Photos à inclure',f:[]}
 ];
 PV.forEach((x,i)=>x.i=x.id||i);
+// --- TOP sur chantier (outil sans client) ---
+const IMG_SIREN='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA0CAYAAAA62j4JAAADkElEQVR42u3YTWhcVRQH8P8999z3OcmkNh+0SdN0pjGUYCiYNg0Fq9JqJFa0NtOAK0nwExEERXEjBUFEzVKkC1c2SO2qG11IF4VWs7A0ilZjQGlJbJ020A8nyeSd66IFE7pJxGSc1/ubzZu57/Lu+793z7tvAMdxHMdxHOfupCs9gL0PND6yPus3TF0qXbzr0h96OP9aeeJJe+GLQVupMVAlA+hszHYnMwsAKaQygA8Ge0d/O3GwlGuLcv+m/5bGTEdxbLD8+ae7j1VlAH3bmgtN9bPBr9/1T7ZuitpW0nfTuig/NvLQ+br6Bd7X1fZ0Vc7xmsBkz7970JbOPG5lZsA2bwxaFrcHTNFfJx+1F44WltSAjdlwc/Fov50794T989Qhm82Ye6q20PlM4Y+HC/bmqf1WZgZsFFG0uD0bmnWLv2d8XVscvXXyl04esoG3dP+qRAD98E7BXvt6/x3V/s17uz4ebtv29uLfSkcetNNfFSzR6hfpipTft/IdnzzTvOW5mHyEKkCgM/A4A6JYar98L5wXmV+rsfBan/zo/d2TPX4m11wGlGEo9gBlwMc/BIioNNwwt/3E+9u/vzZ9LnUB9NTV9bVGcS5YWDoT9OFXYH//A0oAemMAZ2fpLB9/dU3WKGu6FB7ZuWu8SRLTmCgYZaC0B0UGajaBujEHXCwCUzNQk0V1PUlunrkyeTpVK8EaojAUCw9L7wD5dhz29DjsNz/Bjv0MAHhh657nUzUFGoxpCUQQikDbO3O3U5ehdAyYGNAxWqP1m1P1LvB6Z+dnoSTwRZa1v6eNSVUAudrsjkASRMsMAACeauk+kJoAMqTDQATGLj+AF9v3vZSKAPJhdF8oCUKRFR2wpz6/MxUBDLW3jwSJIJBkRf1qvagmFQF0ZLO7QnvrCbBS9X5NQ9W+C/Tt7R/u3bH7sT1NGw7EohBDQIpAbKCIobQB6dvbzCAyIOZ/2ogxcWN64pfr0xNDLz/bX3UBHPnomPV1BE/H8FQE4zM8j2E8hhd48AMNz/NhfA1mBrOG1gRFCooJTATNCvNJCV29W5uuXr1yuaoWQrNzZYAWAJ1AaQEggCQQURApIykL5g1gPA1jErDHMEbDeAy2BOsRFDTsKl6niv4p+n+wqndAHTZIoGJiBDDWBycEffvDoqHLBK01FBMsawhrJEwAawgTEiaUtUJZDCAKjuM4juM4juM4juM4zn/gb+ADCcxJi8+KAAAAAElFTkSuQmCC';
+const IMG_ELOGO='data:image/png;base64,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';
+const FEU=["Feu vert — je poursuis","Feu orange — point d'arrêt + hiérarchie","Feu rouge — Stop Sécu, reprogrammé"];
+const RISQ=[['Environnement Electrique',1],['Fouille (Réseaux enterrés )',1],['Travaux en hauteur',1],['Outils électroportatifs',1],['Coactivité, interférence'],['Risque météorologique'],['Manutentions'],['Circulation et risque de plain-pied'],['Produits dangereux'],['Autres risques']];
+const TOP=[
+{t:'Intervention',nophoto:1,f:[Dt('Date',today),T("Type et lieu d'intervention")]},
+{t:'Schéma du chantier',nophoto:1,note:"Dessiner le schéma du chantier et positionner les risques, ou partir d'une photo du site.",f:[Sk('Schéma du chantier et positionnement des risques')]},
+{t:'Risques et parades',nophoto:1,note:"Les questions à se poser : Quelles parades ? Dispose-t-on du matériel et des EPI adaptés ? Qui fait quoi ?  (🚨 = risque majeur)",f:RISQ.map(([n,m])=>Ta((m?'🚨 ':'')+n))},
+{t:"Décision",nophoto:1,f:[R("Les conditions d'application des règles sont-elles réunies ? Les risques majeurs (🚨) sont-ils couverts ?",FEU.join('|')),T("Chef d'équipe — Nom"),Sig("Chef d'équipe — Visa")]}
+];
+TOP.forEach((x,i)=>x.i=i);
 const N=['Info_site','Parking','Energie','Borne','Genie_civil','Cheminement','Disjoncteur','Reportage','Coupure','Plans'];
 N.inst='Installateur';S.forEach((x,i)=>x.i=x.id||(i>1?i-1:i));
 // Coordonnées par installateur : à compléter par A (mail, num). Le choix du nom en 3
@@ -189,11 +208,12 @@ const TEMPLATES={
  _default:''
 };
 const apsName=()=>{const parts=[cur,fmtv(D().v['0.1']),fmtv(D().v['0.7'])].filter(Boolean);return 'Aps '+parts.join(' ')+'.pptx'};
-const TOOLS=[{id:'irve',name:'Audit IRVE — Relevé visite technique'},{id:'cr',name:'Compte Rendu Installation'},{id:'pv',name:'Procès-verbal de fin de travaux'}];
+const TOOLS=[{id:'irve',name:'Audit IRVE — Relevé visite technique'},{id:'cr',name:'Compte Rendu Installation'},{id:'pv',name:'Procès-verbal de fin de travaux'},{id:'top',name:'TOP Chantier',noClient:1}];
 let app=null,db={clients:['Renault','50five','Amara Net Zero France','Bump','Cap Borne','Charge Expert','DKV','E55C','Edenred','Freshmile','Izivia','Mahle','Modulo','Time2Plug','Total','Watt','We Connect','We-Online','Ze Watt'],data:{}},cur=null,tm,tgt;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 const fmtv=v=>Array.isArray(v)?v.join(', '):(v&&typeof v=='object')?Object.entries(v).map(([o,q])=>o+(q?' ('+q+')':'')).join(', '):(v||'');
+const dispName=()=>{const t=TOOLS.find(x=>x.id==app);return t&&t.noClient?t.name:cur};
 const dkey=()=>app=='irve'?cur:app+':'+cur;
 const D=()=>db.data[dkey()]??={v:{},m:{}};
 const defv=f=>typeof f[3]=='function'?f[3]():f[3];
@@ -205,25 +225,28 @@ const save=()=>{clearTimeout(tm);tm=setTimeout(()=>idb('put','db',db).then(()=>{
 const I={sl:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1"/><path d="M12 17v4M8 21h8"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',doc:'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',box:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',go:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'};
 const ask=(msg,ok,danger)=>new Promise(r=>{const g=$('#dg'),b=$('#dgok');g.querySelector('p').textContent=msg;b.textContent=ok||'Confirmer';b.className=danger?'dz':'';g.returnValue='';g.onclose=()=>r(g.returnValue=='1');g.showModal()});
 const askTxt=()=>new Promise(r=>{const g=$('#tdlg'),inp=$('#tdlgInput');inp.value='';g.returnValue='';g.onclose=()=>r(g.returnValue=='1'?inp.value:null);g.showModal();setTimeout(()=>inp.focus(),50)});
-const thumbs=k=>`<div class="th">${(D().m[k]||[]).map((m,i)=>`<div><img src="${m.u}" alt=""><button data-del="${k}|${i}" aria-label="Supprimer">×</button></div>`).join('')}</div>`;
+const thumbs=(k,big)=>`<div class="th${big?' big':''}">${(D().m[k]||[]).map((m,i)=>`<div><img src="${m.u}" alt=""><button data-del="${k}|${i}" aria-label="Supprimer">×</button></div>`).join('')}</div>`;
 function render(){
  const y=scrollY,hd=$('#hd'),mn=$('#mn'),nv=$('#nv');
  if(!app){nv.hidden=true;hd.innerHTML='<h1>Outils IRVE</h1>';
   mn.innerHTML='<h2 class="hi">Choisir un outil</h2>'+TOOLS.map(t=>`<button class="cl" data-app="${t.id}">${esc(t.name)}${I.go}</button>`).join('');return}
  if(!cur){nv.hidden=true;const tn=(TOOLS.find(t=>t.id==app)||{}).name||'';hd.innerHTML=`<button class="t" data-apphome="1">${I.back}Outils</button><h1>${esc(tn)}</h1>`;
   mn.innerHTML='<h2 class="hi">Clients</h2>'+db.clients.map(c=>`<button class="cl" data-cl="${esc(c)}">${esc(c)}${I.go}</button>`).join('')+'<button class="s" data-nc="1">+ Ajouter un client</button>';return}
- const FORM=(app=='irve'?S:app=='cr'?CR:PV).filter(s=>!s.when||s.when());
+ const FORM=(app=='irve'?S:app=='cr'?CR:app=='top'?TOP:PV).filter(s=>!s.when||s.when());
+ const ncApp=(TOOLS.find(t=>t.id==app)||{}).noClient;
  seedDefaults(FORM);
  const expBtns=app=='irve'?`<button class="s" data-pdf="1">${I.doc}PDF</button><button class="s" data-ppt="1">${I.sl}PPT</button><button data-zip="1">${I.box}Tout exporter</button>`
   :app=='cr'?`<button class="s" data-word="1">${I.doc}Word</button>${pvOn()?`<button class="s" data-crpv="1">${I.doc}PV</button>`:''}<button data-crzip="1">${I.box}Tout exporter</button>`
+  :app=='top'?`<button data-toppdf="1">${I.doc}PDF</button>`
   :`<button class="s" data-pdf="1">${I.doc}PDF</button><button data-zip="1">${I.box}Tout exporter</button>`;
- hd.innerHTML=`<button class="t" data-home="1">${I.back}Clients</button><h1>${esc(cur)}</h1><span id="st"></span><button class="t d" data-reset="1">${I.trash}Réinitialiser</button>${expBtns}`;
+ hd.innerHTML=`<button class="t" ${ncApp?'data-apphome':'data-home'}="1">${I.back}${ncApp?'Outils':'Clients'}</button><h1>${esc(dispName())}</h1><span id="st"></span><button class="t d" data-reset="1">${I.trash}Réinitialiser</button>${expBtns}`;
  nv.hidden=false;nv.innerHTML=FORM.map((s,i)=>`<a href="#s${i}">${s.t}</a>`).join('');
  mn.innerHTML=FORM.map((s,i)=>{
   if(s.photos)return `<section id="s${i}"><h2><span>${s.t}</span></h2>`+s.photos.map((lbl,j)=>{const k='rp'+s.i+'.'+j;
     return `<div class="pig"><span class="lb">${lbl}</span><div class="row"><button class="s" data-ph="${k}">${I.cam}Photo</button><button class="s" data-gal="${k}">${I.img}Galerie</button></div>${thumbs(k)}</div>`}).join('')+'</section>';
-  return `<section id="s${i}"><h2><span>${s.t}</span>${s.plan?`<button class="s" data-plan="p${s.i}">${I.pen}Nouveau plan</button>`:''}<button class="s" data-ph="p${s.i}">${I.cam}Photo</button><button class="s" data-gal="p${s.i}">${I.img}Galerie</button></h2>${thumbs('p'+s.i)}<div class="fg">`+s.f.map((f,j)=>{const k=s.i+'.'+j,v=D().v[k];let h=`<span class="lb">${f[1]}</span>`;
-  if(f[0]=='t'){const ras=(D().ras||{})[k];h+=`<div class="row"><input type="text" data-k="${k}" value="${esc(ras?'RAS':v)}" ${ras?'disabled':''}><button class="s${ras?' ras':''}" data-ras="${k}" aria-label="RAS">X</button></div>`+thumbs(k)}
+  return `<section id="s${i}"><h2><span>${s.t}</span>${s.plan?`<button class="s" data-plan="p${s.i}">${I.pen}Nouveau plan</button>`:''}${s.nophoto?'':`<button class="s" data-ph="p${s.i}">${I.cam}Photo</button><button class="s" data-gal="p${s.i}">${I.img}Galerie</button>`}</h2>${s.note?`<p class="nt">${s.note}</p>`:''}${s.nophoto?'':thumbs('p'+s.i)}<div class="fg">`+s.f.map((f,j)=>{const k=s.i+'.'+j,v=D().v[k];let h=`<span class="lb">${f[1]}</span>`;
+  if(f[0]=='t'||f[0]=='ta'){const ras=(D().ras||{})[k];h+=`<div class="row${f[0]=='ta'?' ta':''}">${f[0]=='ta'?`<textarea data-k="${k}" rows="3" ${ras?'disabled':''}>${esc(ras?'RAS':v)}</textarea>`:`<input type="text" data-k="${k}" value="${esc(ras?'RAS':v)}" ${ras?'disabled':''}>`}<button class="s${ras?' ras':''}" data-ras="${k}" aria-label="RAS">X</button></div>`+(f[0]=='t'?thumbs(k):'')}
+  else if(f[0]=='sk'){const has=(D().m[k]||[]).length;h+=thumbs(k,1)+`<div class="row"><button class="s" data-sk="${k}">${I.pen}${has?'Redessiner':'Dessiner'}</button><button class="s" data-ph="${k}">${I.cam}Photo</button><button class="s" data-gal="${k}">${I.img}Galerie</button></div>`}
   else if(f[0]=='d')h+=`<input type="date" data-k="${k}" value="${esc(v)}">`;
   else if(f[0]=='s')h+=`<select data-k="${k}"><option value="">-</option>${f[2].map(o=>`<option ${v==o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(f[0]=='sig'){const has=(D().m[k]||[]).length;h+=thumbs(k)+`<button class="s" data-sig="${k}">${I.pen}${has?'Re-signer':'Signer'}</button>`}
@@ -233,7 +256,10 @@ function render(){
  scrollTo(0,y)}
 function sigCapture(k){const dd=D();if(dd.m[k]){for(const m of dd.m[k])if(m.id)idb('del','o:'+m.id);delete dd.m[k]}
  edit(null,700,260,(u,w,h)=>add(k,u,w,h))}
-function add(k,u,w,h,f){const m={u,w,h};if(f){m.id=Date.now()+Math.random().toString(36).slice(2,7);m.ext=(f.type.split('/')[1]||'jpg').replace('jpeg','jpg');idb('put','o:'+m.id,f)}(D().m[k]??=[]).push(m);save();render()}
+const isOne=k=>{const m=/^(\d+)\.(\d+)$/.exec(k);if(!m)return false;const F=app=='irve'?S:app=='cr'?CR:app=='top'?TOP:PV,s=F.find(x=>x.i==+m[1]),f=s&&s.f&&s.f[+m[2]];return !!f&&(f[0]=='sig'||f[0]=='sk')};
+function add(k,u,w,h,f){const m={u,w,h},dd=D();if(f){m.id=Date.now()+Math.random().toString(36).slice(2,7);m.ext=(f.type.split('/')[1]||'jpg').replace('jpeg','jpg');idb('put','o:'+m.id,f)}
+ if(isOne(k)&&dd.m[k]){for(const o of dd.m[k])if(o.id)idb('del','o:'+o.id);dd.m[k]=[]}
+ (dd.m[k]??=[]).push(m);save();render()}
 function edit(src,w,h,cb){
  const o=$('#ed'),c=o.querySelector('canvas'),x=c.getContext('2d'),view=o.querySelector('.cv'),zr=$('#zr');
  if(o._resize)window.removeEventListener('resize',o._resize);o.hidden=false;
@@ -289,9 +315,9 @@ function edit(src,w,h,cb){
   if(d.ok){cb(c.toDataURL('image/jpeg',.8),w,h);close()}
   if(d.no)ask('Fermer sans enregistrer ?','Fermer',1).then(y=>{if(y)close()})}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-app],[data-apphome],[data-cl],[data-nc],[data-home],[data-pdf],[data-zip],[data-ppt],[data-word],[data-crzip],[data-crpv],[data-reset],[data-ph],[data-gal],[data-ras],[data-plan],[data-sig],[data-del]');if(!b)return;const d=b.dataset;
- if(d.app){app=d.app;render()}
- if(d.apphome){app=null;render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-app],[data-apphome],[data-cl],[data-nc],[data-home],[data-pdf],[data-zip],[data-ppt],[data-word],[data-crzip],[data-crpv],[data-toppdf],[data-sk],[data-reset],[data-ph],[data-gal],[data-ras],[data-plan],[data-sig],[data-del]');if(!b)return;const d=b.dataset;
+ if(d.app){app=d.app;const tl=TOOLS.find(x=>x.id==d.app);cur=tl&&tl.noClient?'TOP':null;render()}
+ if(d.apphome){app=null;cur=null;render()}
  if(d.cl){cur=d.cl;render()}
  if(d.nc){const n=prompt('Nom du client :');if(n&&!db.clients.includes(n)){db.clients.push(n);save();render()}}
  if(d.home){cur=null;render()}
@@ -301,6 +327,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-app],[data
  if(d.word)word();
  if(d.crzip)crZip();
  if(d.crpv)crPvPdf();
+ if(d.toppdf)topPdf();
+ if(d.sk)edit(null,1200,1000,(u,w,h)=>add(d.sk,u,w,h));
  if(d.ph){tgt=d.ph;$('#fi').click()}
  if(d.gal){tgt=d.gal;$('#fg').click()}
  if(d.plan)edit(null,1600,1100,(u,w,h)=>add(d.plan,u,w,h));
@@ -310,7 +338,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-app],[data
   else{dd.rasPrev[k]=dd.v[k]||'';dd.v[k]='RAS';dd.ras[k]=true}
   save();render()}
  if(d.del){const[k,i]=d.del.split('|');ask('Supprimer cette image ?','Supprimer',1).then(y=>{if(y){const[m]=D().m[k].splice(i,1);if(m.id)idb('del','o:'+m.id);save();render()}})}
- if(d.reset)ask('Réinitialiser le formulaire « '+cur+' » ? Toutes les réponses, photos (originaux compris), écritures et plans de ce client seront supprimés définitivement. Pensez à exporter avant.','Tout supprimer',1).then(async y=>{if(!y)return;for(const k in D().m)for(const m of D().m[k])if(m.id)await idb('del','o:'+m.id);delete db.data[dkey()];await idb('put','db',db);render();scrollTo(0,0)})});
+ if(d.reset)ask('Réinitialiser le formulaire « '+dispName()+' » ? Toutes les réponses, photos (originaux compris), écritures et plans de ce client seront supprimés définitivement. Pensez à exporter avant.','Tout supprimer',1).then(async y=>{if(!y)return;for(const k in D().m)for(const m of D().m[k])if(m.id)await idb('del','o:'+m.id);delete db.data[dkey()];await idb('put','db',db);render();scrollTo(0,0)})});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.qn){const[k,o]=t.dataset.qn.split('|');(D().v[k]??={})[o]=t.value;save();return}
  const k=t.dataset.k;if(!k)return;
@@ -463,31 +491,32 @@ async function photoBox(title,ms){
  const n=ms.length,gap=.15,totalW=5.8,perW=(totalW-gap*(n-1))/n,kids=[];
  for(let x=0;x<n;x++){kids.push(await docImg(ms[x],perW,5));if(x<n-1)kids.push(new docx.TextRun({text:'  '}))}
  return new docx.Table({width:{size:9026,type:docx.WidthType.DXA},
-  borders:{top:BORD,bottom:BORD,left:BORD,right:BORD,insideHorizontal:BORD,insideVertical:BORD},
+  borders:BORDERS(),
   rows:[new docx.TableRow({cantSplit:true,children:[new docx.TableCell({width:{size:9026,type:docx.WidthType.DXA},children:[
    new docx.Paragraph({children:[new docx.TextRun({text:title,bold:true,italics:true})],spacing:{after:140}}),
    new docx.Paragraph({children:kids})]})]})]})}
 // Mise en forme alignée sur le gabarit papier : bordures noires simples, pas de fond gris,
 // titres en gras souligné (au lieu du style "Titre" de Word), bandeaux de couleur pour les
 // sections "Listing des photos attendues" et "Bilan Installation".
-const BORD={style:docx.BorderStyle.SINGLE,size:4,color:'000000'};
+// évalué au moment de l'export seulement : si la bibliothèque Word n'a pas pu se charger, le reste de l'application doit continuer à fonctionner
+const BORDERS=()=>{const b={style:docx.BorderStyle.SINGLE,size:4,color:'000000'};return{top:b,bottom:b,left:b,right:b,insideHorizontal:b,insideVertical:b}};
 function crTbl(rows,narrow){
  const tw=narrow?5500:9026,lw=narrow?2300:3000;
  return new docx.Table({width:{size:tw,type:docx.WidthType.DXA},columnWidths:[lw,tw-lw],
-  borders:{top:BORD,bottom:BORD,left:BORD,right:BORD,insideHorizontal:BORD,insideVertical:BORD},
+  borders:BORDERS(),
   rows:rows.map(([l,v])=>new docx.TableRow({children:[
    new docx.TableCell({width:{size:lw,type:docx.WidthType.DXA},children:[new docx.Paragraph({text:l})]}),
    new docx.TableCell({width:{size:tw-lw,type:docx.WidthType.DXA},children:[new docx.Paragraph({text:v||''})]})]}))})}
 const crH=t=>new docx.Paragraph({children:[new docx.TextRun({text:t+' :',bold:true,underline:{type:docx.UnderlineType.SINGLE}})],spacing:{before:260,after:100}});
 function crBanner(t,fill){
  return new docx.Table({width:{size:9026,type:docx.WidthType.DXA},
-  borders:{top:BORD,bottom:BORD,left:BORD,right:BORD,insideHorizontal:BORD,insideVertical:BORD},
+  borders:BORDERS(),
   rows:[new docx.TableRow({children:[new docx.TableCell({width:{size:9026,type:docx.WidthType.DXA},shading:{type:docx.ShadingType.CLEAR,fill},children:[
    new docx.Paragraph({alignment:docx.AlignmentType.CENTER,children:[new docx.TextRun({text:t,bold:true})]})]})]})]})}
 function bilanTbl(title,rows){
  const tw=9026,lw=3000;
  return new docx.Table({width:{size:tw,type:docx.WidthType.DXA},
-  borders:{top:BORD,bottom:BORD,left:BORD,right:BORD,insideHorizontal:BORD,insideVertical:BORD},
+  borders:BORDERS(),
   rows:[new docx.TableRow({children:[new docx.TableCell({columnSpan:2,width:{size:tw,type:docx.WidthType.DXA},shading:{type:docx.ShadingType.CLEAR,fill:'B4C6E7'},children:[
     new docx.Paragraph({alignment:docx.AlignmentType.CENTER,children:[new docx.TextRun({text:title,bold:true})]})]})]}),
    ...rows.map(([l,v])=>new docx.TableRow({children:[
@@ -603,5 +632,67 @@ async function pvZip(){
  const z=new JSZip();z.file(pvfn()+'.pdf',d.output('blob'));
  let n=0;for(const m of D().m['p'+PV[5].i]||[]){if(!m.id)continue;const o=await idb('get','o:'+m.id);if(o)z.file('Photos_originales/Photo_'+(++n)+'.'+m.ext,o)}
  dl(await z.generateAsync({type:'blob'}),pvfn()+'.zip')}
+// --- TOP sur chantier : PDF au format de la fiche Ensio (paysage 720 x 405 pt, mesures relevées sur le modèle) ---
+async function alphaImg(u){ // fond blanc -> transparent, pour que la signature n'affiche pas un rectangle blanc sur un fond coloré
+ const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u}),c=document.createElement('canvas');
+ c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const g=x.getImageData(0,0,c.width,c.height),a=g.data;
+ for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;a[i+3]=l>235?0:Math.min(255,(255-l)*1.6)}
+ x.putImageData(g,0,0);return{u:c.toDataURL('image/png'),w:c.width,h:c.height}}
+async function mkTop(){
+ if(!window.jspdf){alert('Le module PDF est indisponible : vérifier la connexion au premier chargement.');return null}
+ const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:[720,405]});
+ const NAVY=[0,58,112],LINE=[35,40,115],INK=[31,42,55],PINK=[229,47,136];
+ const V=(i,j)=>fmtv(D().v[i+'.'+j]),fr=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('/'):(v||'');
+ const font=(st,sz,col)=>{d.setFont('helvetica',st);d.setFontSize(sz);d.setTextColor(col[0],col[1],col[2])};
+ const fitW=(str,maxW,sz,st)=>{d.setFont('helvetica',st||'normal');let f=sz;d.setFontSize(f);while(f>4&&d.getTextWidth(str)>maxW){f-=.25;d.setFontSize(f)}return f};
+ const cut=l=>l.replace(/\s*\S{0,2}$/,'')+'…';
+ // cadre et contours
+ d.setFillColor(NAVY[0],NAVY[1],NAVY[2]);d.rect(0,0,720,1.2,'F');d.rect(0,403.8,720,1.2,'F');d.rect(0,0,2.8,405,'F');d.rect(717.2,0,2.8,405,'F');
+ d.setDrawColor(LINE[0],LINE[1],LINE[2]);d.setLineWidth(1);d.rect(46.1,7.1,302.2,393.4);
+ const rowTop=[51.8,86.2,120.7,155.1,189.5,223.9,258.4,292.8,327.2,361.6],bot=396.1;
+ d.setDrawColor(0,0,0);[356.1,536.4,712.7].forEach(x=>d.line(x,7.1,x,bot));d.line(356.1,7.1,712.7,7.1);
+ d.setDrawColor(LINE[0],LINE[1],LINE[2]);[...rowTop,bot].forEach(y=>d.line(356.1,y,712.7,y));
+ // en-têtes du tableau
+ font('bold',10,NAVY);d.text('Risque(s)',446.25,20.2,{align:'center'});d.text('Parade(s)',624.55,20.2,{align:'center'});
+ [['Véhicules & engins, Déplacements, Manutention /Efforts','mécaniques, Travaux ou chute de hauteur, Levage de','charges lourdes, Electricité , Environnement, Autre …'],['Les questions à se poser: Quelles parades ?','Dispose t – on du matériel et des EPI adaptés?','Qui fait quoi?']].forEach((ls,c)=>ls.forEach((l,n)=>{const f=fitW(l,170,7);font('normal',f,NAVY);d.text(l,c?624.55:446.25,29.45+n*8.4,{align:'center'})}));
+ // risques + parades
+ RISQ.forEach(([n,m],r)=>{const y0=rowTop[r],f=fitW(n,150,9,'bold');font('bold',f,m?PINK:NAVY);const w=d.getTextWidth(n);
+  if(m){const x=446.25-w/2+6.3;d.text(n,x,y0+20.35);d.addImage(IMG_SIREN,'PNG',x-18,y0+8.8,23.2,19)}else d.text(n,446.25,y0+20.35,{align:'center'});
+  const v=V(2,r);if(!v)return;const h=34.43,w2=176.3-8;let fs=9,ls;
+  for(;;){font('normal',fs,INK);ls=d.splitTextToSize(v,w2);if(ls.length*fs*1.15<=h-5||fs<=5)break;fs-=.5}
+  const mx=Math.max(1,Math.floor((h-5)/(fs*1.15)));if(ls.length>mx){ls=ls.slice(0,mx);ls[mx-1]=cut(ls[mx-1])}
+  ls.forEach((l,k)=>d.text(l,540.4,y0+3+fs*.95+k*fs*1.15))});
+ // panneau de gauche : titre, date, type et lieu
+ const tf=fitW('Schéma du chantier et positionnement des risques',290,9,'bold');font('bold',tf,NAVY);d.text('Schéma du chantier et positionnement des risques',223.25,23.6,{align:'center'});
+ font('bold',9,NAVY);d.text('Date :',56,34.35);const wd=d.getTextWidth('Date :');font('normal',9,INK);d.text(fr(V(0,0)),56+wd+4,34.35);
+ const lab="Type et Lieu d'intervention :";font('bold',9,NAVY);d.text(lab,56,55.95);const wl=d.getTextWidth(lab),tv=V(0,1);
+ if(tv){const w1=342-(56+wl+4);let fs=9,f1,more;
+  for(;;){font('normal',fs,INK);f1=d.splitTextToSize(tv,w1)[0]||'';const rest=tv.slice(tv.indexOf(f1)+f1.length).trim();more=rest?d.splitTextToSize(rest,286):[];if(more.length<=1||fs<=5.5)break;fs-=.5}
+  if(more.length>1)more=[cut(more[0])];
+  d.text(f1,56+wl+4,55.95);if(more[0])d.text(more[0],56,55.95+fs+1.5)}
+ // schéma (image ajustée sans déformation)
+ const sk=(D().m['1.0']||[])[0];
+ if(sk){const aw=290,ah=239,r=Math.min(aw/sk.w,ah/sk.h),w=sk.w*r,h=sk.h*r;d.addImage(sk.u,'JPEG',52+(aw-w)/2,72+(ah-h)/2,w,h)}
+ // encadré feu vert / orange / rouge
+ d.setFillColor(238,242,247);d.setDrawColor(184,196,212);d.setLineWidth(.75);d.rect(50.8,315.9,295.1,80.2,'FD');
+ font('bold',7,NAVY);d.text("Les conditions d'application des règles sont-elles réunies ?",55.4,327.55);
+ const l2='Les risques majeurs sont –ils couverts (';d.text(l2,55.4,337.15);const w2=d.getTextWidth(l2);d.addImage(IMG_SIREN,'PNG',55.4+w2+1,329.2,13,10.6);d.text(')',55.4+w2+15,337.15);
+ const fi=FEU.indexOf(D().v['3.0']);
+ [[55.3,347.3,[46,139,62],65.3,78.6,'Feu vert','je poursuis',69],[151.1,347.9,[232,138,26],162.1,175.5,'Feu orange',"point d'arrêt + hiérarchie",70],[249.1,347.3,[198,40,40],260.2,272.9,'Feu rouge','Stop Sécu, reprogrammé',70]].forEach(([x,y,col,cx,tx,t1,t2,mw],n)=>{
+  d.setFillColor(255,255,255);d.setDrawColor(NAVY[0],NAVY[1],NAVY[2]);d.setLineWidth(.75);d.rect(x,y,6.7,6.7,'FD');
+  if(fi===n){d.setLineWidth(1.1);d.line(x+1,y+1,x+5.7,y+5.7);d.line(x+5.7,y+1,x+1,y+5.7)}
+  d.setFillColor(col[0],col[1],col[2]);d.circle(cx+3.3,y+3.65,3.3,'F');
+  font('bold',fitW(t1,mw,7,'bold'),INK);d.text(t1,tx,y+2.55);font('normal',fitW(t2,mw,6.5),INK);d.text(t2,tx,y+10.5)});
+ font('bold',7,NAVY);const ce="Chef d'équipe : ";d.text(ce,53.6,371.85);const wc=d.getTextWidth(ce);font('italic',7,INK);d.text("si une parade ne peut pas être appliquée, j'arrête le chantier.",53.6+wc,371.85);
+ font('normal',7,INK);const nv='Nom / visa : ';d.text(nv,53.6,380.25);const wn=d.getTextWidth(nv),nm=V(3,1);
+ if(nm){font('normal',7.5,INK);d.text(nm,53.6+wn,380.25)}else d.text('.'.repeat(44),53.6+wn,380.25);
+ const vs=(D().m['3.2']||[])[0];if(vs){const a=await alphaImg(vs.u),hh=24,ww=Math.min(110,hh*a.w/a.h);d.addImage(a.u,'PNG',335-ww-4,367,ww,hh)}
+ // titre vertical, sous-titre rose, logo
+ font('bold',10,NAVY);const tfs=10*169.6/d.getTextWidth('TOP sur chantier');font('bold',tfs,NAVY);d.text('TOP sur chantier',19.8+.36*tfs,284.8,{angle:90});
+ const sub="Fait sur la base de l'analyse préalable présente dans le dossier chantier";font('bold',10,PINK);const sfs=10*293.2/d.getTextWidth(sub);font('bold',sfs,PINK);d.text(sub,39+.36*sfs,296.4,{angle:90});
+ d.addImage(IMG_ELOGO,'PNG',10.2,329.2,23.8,60.3);
+ return d}
+const topPdf=async()=>{const d=await mkTop();if(d)dl(d.output('blob'),'TOP_Chantier_'+today()+'.pdf')};
 idb('get','db').then(v=>{if(v)db=v;render()});
 </script></body></html>
